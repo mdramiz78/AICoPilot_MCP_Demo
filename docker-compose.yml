@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  playwright-tests:
+    build: .
+    container_name: aicopilot_playwright_tests
+    working_dir: /usr/src/app
+    # Bind the repository into the container so test results and reports are available on the host.
+    volumes:
+      - ./:/usr/src/app:delegated
+      # Keep the container's node_modules (prevent host node_modules from overriding it)
+      - node_modules:/usr/src/app/node_modules
+    environment:
+      - CI=true
+    # Allocate larger shared memory for browsers
+    shm_size: '2gb'
+    restart: 'no'
+    # Default runs tests and exits; override with `docker compose run --rm playwright-tests <cmd>` if needed
+    command: ["npm", "test"]
+
+volumes:
+  node_modules:
+    name: aicopilot_node_modules
